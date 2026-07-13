@@ -1,0 +1,74 @@
+﻿@model DevTrack.Models.ViewModels.EditTaskViewModel
+@{
+    ViewData["Title"] = "Edit";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 pt-4">
+                <div>
+                    <h4 class="fw-bold">
+                        <i class="bi bi-pencil text-warning"></i> Edit Task
+                    </h4>
+                    <p class="text-muted small mb-0">
+                        Project: @Model.ProjectTitle
+                    </p>
+                </div>
+            </div>
+            <div class="card-body">
+                <form asp-action="Edit" method="post">
+                    @Html.AntiForgeryToken()
+                    <input asp-for="Id" type="hidden" />
+                    <input asp-for="ProjectId" type="hidden" />
+                    <input asp-for="ProjectTitle" type="hidden" />
+
+                    <div class="mb-3">
+                        <label asp-for="Title" class="form-label fw-semibold">Title</label>
+                        <input asp-for="Title" class="form-control" />
+                        <span asp-validation-for="Title" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label fw-semibold">
+                            Description
+                        </label>
+                        <textarea asp-for="Description" class="form-control" rows="2"></textarea>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="Priority" class="form-label fw-semibold">Priority</label>
+                            <select asp-for="Priority" class="form-select"
+                                    asp-items="Html.GetEnumSelectList<DevTrack.Models.Entities.TaskPriority>()">
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="Status" class="form-label fw-semibold">Status</label>
+                            <select asp-for="Status" class="form-select"
+                                    asp-items="Html.GetEnumSelectList<DevTrack.Models.Entities.TaskStatusEnum>()">
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="DueDate" class="form-label fw-semibold">Due Date</label>
+                            <input asp-for="DueDate" type="date" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 justify-content-end">
+                        <a asp-controller="Projects" asp-action="Details"
+                           asp-route-id="@Model.ProjectId"
+                           class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-warning">
+                            <i class="bi bi-save"></i> Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

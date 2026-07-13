@@ -1,0 +1,65 @@
+﻿@model DevTrack.Models.ViewModels.CreateTopicViewModel
+@{
+    ViewData["Title"] = "AddTopic";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 pt-4">
+                <h4 class="fw-bold">
+                    <i class="bi bi-journal-plus text-primary"></i> Add Topic
+                </h4>
+                <p class="text-muted small mb-0">Roadmap: @Model.RoadmapTitle</p>
+            </div>
+            <div class="card-body">
+                <form asp-action="AddTopic" method="post">
+                    @Html.AntiForgeryToken()
+                    <input asp-for="RoadmapId" type="hidden" />
+                    <input asp-for="RoadmapTitle" type="hidden" />
+
+                    <div class="mb-3">
+                        <label asp-for="Title" class="form-label fw-semibold">Topic Title</label>
+                        <input asp-for="Title" class="form-control"
+                               placeholder="e.g. Clean Architecture" />
+                        <span asp-validation-for="Title" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Notes" class="form-label fw-semibold">
+                            Notes <span class="text-muted">(optional)</span>
+                        </label>
+                        <textarea asp-for="Notes" class="form-control"
+                                  rows="2"
+                                  placeholder="Resources, links or notes..."></textarea>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Status" class="form-label fw-semibold">Status</label>
+                            <select asp-for="Status" class="form-select"
+                                    asp-items="Html.GetEnumSelectList<DevTrack.Models.Entities.TopicStatus>()">
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Order" class="form-label fw-semibold">Order</label>
+                            <input asp-for="Order" type="number" class="form-control" min="1" />
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 justify-content-end">
+                        <a asp-action="Details" asp-route-id="@Model.RoadmapId"
+                           class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-plus-lg"></i> Add Topic
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

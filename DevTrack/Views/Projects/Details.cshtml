@@ -1,0 +1,119 @@
+﻿@model DevTrack.Models.ViewModels.ProjectDetailsViewModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<!-- Header -->
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <a asp-action="Index" class="text-muted text-decoration-none small">
+            ← Back to Projects
+        </a>
+        <h2 class="fw-bold mt-1">@Model.Title</h2>
+        <span class="badge bg-@Model.StatusBadgeColor fs-6">@Model.Status</span>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id"
+               class="btn btn-outline-warning">
+            <i class="bi bi-pencil"></i> Edit
+        </a>
+        <a asp-controller="Tasks" asp-action="Create"
+               asp-route-projectId="@Model.Id"
+               class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> Add Task
+        </a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <!-- Project Info -->
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6 class="fw-bold text-muted mb-3">PROJECT INFO</h6>
+
+                <p class="mb-3">@Model.Description</p>
+
+                <div class="mb-3">
+                    <small class="text-muted d-block">Progress</small>
+                    <div class="d-flex align-items-center gap-2 mt-1">
+                        <div class="progress flex-grow-1" style="height: 8px;">
+                            <div class="progress-bar bg-success"
+                                 style="width: @Model.ProgressPercentage%"></div>
+                        </div>
+                        <span class="fw-bold small">@Model.ProgressPercentage%</span>
+                    </div>
+                </div>
+
+                @if (Model.Deadline.HasValue)
+                {
+                    <div class="mb-2">
+                        <small class="text-muted d-block">Deadline</small>
+                        <span class="fw-semibold">
+                            @Model.Deadline.Value.ToString("MMMM dd, yyyy")
+                        </span>
+                    </div>
+                }
+
+                <div>
+                    <small class="text-muted d-block">Created</small>
+                    <span class="fw-semibold">
+                        @Model.CreatedAt.ToString("MMMM dd, yyyy")
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tasks List -->
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 d-flex justify-content-between pt-3">
+                <h6 class="fw-bold mb-0">Tasks (@Model.Tasks.Count)</h6>
+            </div>
+            <div class="card-body">
+                @if (!Model.Tasks.Any())
+                {
+                    <div class="text-center py-4">
+                        <i class="bi bi-check2-square fs-1 text-muted"></i>
+                        <p class="text-muted mt-2">No tasks yet!</p>
+                        <a asp-controller="Tasks" asp-action="Create"
+                           asp-route-projectId="@Model.Id"
+                           class="btn btn-primary btn-sm">Add First Task</a>
+                    </div>
+                }
+                else
+                {
+                    <div class="d-flex flex-column gap-2">
+                        @foreach (var task in Model.Tasks)
+                        {
+                            <div class="d-flex align-items-center justify-content-between p-3 rounded border @(task.IsOverdue ? "border-danger" : "")">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div>
+                                        <p class="mb-0 fw-semibold">@task.Title</p>
+                                        @if (task.DueDate.HasValue)
+                                        {
+                                            <small class="@(task.IsOverdue ? "text-danger" : "text-muted")">
+                                                Due: @task.DueDate.Value.ToString("MMM dd")
+                                                @(task.IsOverdue ? "⚠️ Overdue" : "")
+                                            </small>
+                                        }
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="badge bg-@task.PriorityBadgeColor">@task.Priority</span>
+                                    <span class="badge bg-@task.StatusBadgeColor">@task.Status</span>
+                                    <a asp-controller="Tasks" asp-action="Edit"
+                                           asp-route-id="@task.Id"
+                                           class="btn btn-sm btn-outline-secondary">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
